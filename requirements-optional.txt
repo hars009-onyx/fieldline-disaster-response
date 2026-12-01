@@ -1,0 +1,3 @@
+# Local inference only. Ultralytics YOLO11: AGPL-3.0 or commercial license.
+ultralytics>=8.3,<9
+opencv-python>=4.10,<5

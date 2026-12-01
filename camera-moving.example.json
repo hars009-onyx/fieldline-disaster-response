@@ -1,0 +1,29 @@
+{
+  "width": 1280,
+  "height_px": 720,
+  "fx": 800,
+  "fy": 800,
+  "cx": 640,
+  "cy": 360,
+  "max_pose_gap_seconds": 0.25,
+  "poses": [
+    {
+      "seconds": 0,
+      "lat": 13.006,
+      "lon": 80.252,
+      "height": 100,
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 0
+    },
+    {
+      "seconds": 0.2,
+      "lat": 13.006,
+      "lon": 80.25201,
+      "height": 100,
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 0
+    }
+  ]
+}

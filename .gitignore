@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+output/
+*.pt
+*.onnx
+*.mp4
+.env
+models/
+*.pt
+*.onnx
+__pycache__/
+mission-output/

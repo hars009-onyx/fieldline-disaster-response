@@ -1,0 +1,15 @@
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('./core.js');
+const m={lat:13,lon:80,height:100,fx:1000,fy:1000,cx:500,cy:500,yaw:0,pitch:0,roll:0};
+const sample={class:'person',lat:13,lon:80,confidence:.8,bbox:[0,0,10,10],timestamp:'2026-12-01T00:00:00Z'};
+test('nadir centre equals GNSS',()=>assert.deepEqual(F.project(m,500,500),{lat:13,lon:80}));
+test('100 pixel offset projects 10 metres east',()=>{let p=F.project(m,600,500);assert.ok(p.lon>80);assert.ok(Math.abs(F.distance(p,m)-10)<.001)});
+test('image top projects north',()=>assert.ok(F.project(m,500,400).lat>13));
+test('yaw rotates east to south',()=>assert.ok(F.project({...m,yaw:90},600,500).lat<13));
+test('reject invalid metadata',()=>assert.throws(()=>F.project({...m,fx:0},500,500)));
+test('reject horizon ray',()=>assert.throws(()=>F.project({...m,pitch:90},500,500)));
+test('detect invalid bounds, confidence, bbox and timestamp',()=>{for(const d of [{lat:91},{confidence:2},{bbox:[5,5,2,2]},{timestamp:'invalid'}])assert.throws(()=>F.validate([{...sample,...d}]));});
+test('valid record and GeoJSON longitude first',()=>{let a=F.validate([sample]);assert.equal(a.length,1);assert.deepEqual(F.geojson(a).features[0].geometry.coordinates,[80,13]);});
+test('CSV formula injection mitigation',()=>assert.match(F.csv(F.validate([{...sample,class:'=1+1'}])),/"'=1\+1"/));
+test('resource allocation respects cap and priority',()=>{let z=[{name:'low',life:.1,damage:.2,exposure:.1,access:.8},{name:'high',life:1,damage:1,exposure:1,access:.8}];let p=F.plan(z,{teams:2,boats:1});assert.equal(p[0].name,'high');assert.equal(p.reduce((a,b)=>a+b.assigned,0),2);assert.equal(p[1].assigned,0);});
+test('blocked roads and disconnected route',()=>{let nodes=['a','b','c'],edges=[{a:'a',b:'c',cost:1,blocked:true},{a:'a',b:'b',cost:2},{a:'b',b:'c',cost:2}];assert.deepEqual(F.route(nodes,edges,'a','c'),{path:['a','b','c'],cost:4});assert.equal(F.route(nodes,[],'a','c'),null);});
+test('zero and known Haversine distance',()=>{assert.equal(F.distance(m,m),0);assert.ok(Math.abs(F.distance({lat:0,lon:0},{lat:0,lon:1})-111195)<1);});
